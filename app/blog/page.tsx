@@ -16,7 +16,7 @@ const posts = [
     date: 'November 30, 2026',
     readTime: '9 min read',
     category: 'Research Tools',
-    image: '/blog/plagiarism-hero.jpg',
+    image: '/blog/google-scholar-alternatives-hero.jpg',
   },
   {
     slug: 'how-to-avoid-plagiarism',
@@ -61,7 +61,7 @@ const posts = [
     date: 'November 2, 2026',
     readTime: '6 min read',
     category: 'Research Skills',
-    google-scholar-alternatives-hero.jpg
+    image: '/blog/plagiarism-hero.jpg',
   },
 ];
 
