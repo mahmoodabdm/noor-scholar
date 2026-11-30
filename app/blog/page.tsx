@@ -61,7 +61,7 @@ const posts = [
     date: 'November 2, 2026',
     readTime: '6 min read',
     category: 'Research Skills',
-    image: '/blog/plagiarism-hero.jpg',
+    google-scholar-alternatives-hero.jpg
   },
 ];
 
