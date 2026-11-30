@@ -19,9 +19,9 @@ const posts = [
     image: '/blog/plagiarism-hero.jpg',
   },
   {
-    slug: 'mla-vs-apa-vs-【entity-chicago¦canonical_name=Chicago】',
-    title: 'MLA vs APA vs 【entity-Chicago¦canonical_name=Chicago】: Which Citation Style Should You Use? (2026 Guide)',
-    excerpt: 'Confused between MLA, APA, and 【entity-Chicago¦canonical_name=Chicago】? This complete guide compares formatting, citations, and when to use each style.',
+    slug: 'mla-vs-apa-vs-chicago',
+    title: 'MLA vs APA vs Chicago: Which Citation Style Should You Use? (2026 Guide)',
+    excerpt: 'Confused between MLA, APA, and Chicago? This complete guide compares formatting, citations, and when to use each style.',
     date: 'November 13, 2026',
     readTime: '8 min read',
     category: 'Citations & Style',
