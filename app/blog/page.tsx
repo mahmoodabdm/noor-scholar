@@ -10,6 +10,15 @@ export const metadata: Metadata = {
 
 const posts = [
   {
+    slug: 'best-google-scholar-alternatives',
+    title: 'Best Google Scholar Alternatives in 2026 (Free & Better Tools)',
+    excerpt: 'Looking for a Google Scholar alternative? Compare the 7 best free tools in 2026: Noor Scholar, Semantic Scholar, OpenAlex, and more.',
+    date: 'November 30, 2026',
+    readTime: '9 min read',
+    category: 'Research Tools',
+    image: '/blog/plagiarism-hero.jpg',
+  },
+  {
     slug: 'how-to-avoid-plagiarism',
     title: 'How to Avoid Plagiarism in Academic Writing (2026 Complete Guide)',
     excerpt: 'Learn how to avoid plagiarism with proper paraphrasing, citing, and checking strategies. Real examples for students.',
