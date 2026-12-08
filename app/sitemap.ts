@@ -1,4 +1,7 @@
-
+{
+  url: "https://noor-scholar.vercel.app/blog/how-to-find-research-papers-for-free",
+  lastModified: new Date("2026-12-08"),
+},
 import { MetadataRoute } from 'next';
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://noor-scholar.vercel.app';
