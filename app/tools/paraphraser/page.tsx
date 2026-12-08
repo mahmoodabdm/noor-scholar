@@ -5,68 +5,135 @@ import { RefreshCw, Copy, Check, Sparkles } from 'lucide-react';
 
 type Mode = 'formal' | 'concise' | 'fluent';
 
-// Real rule-based paraphrasing: transforms the USER's text, not a canned sentence.
-// Honest limitation: this is a synonym + structure helper, not AI rewriting.
-const SYNONYMS: Record<string, string> = {
-  'show': 'demonstrate',
-  'shows': 'demonstrates',
-  'showed': 'demonstrated',
-  'use': 'utilize',
-  'uses': 'utilizes',
-  'used': 'utilized',
-  'using': 'utilizing',
-  'important': 'significant',
-  'big': 'substantial',
-  'many': 'numerous',
-  'a lot of': 'a substantial number of',
-  'get': 'obtain',
-  'got': 'obtained',
-  'find': 'identify',
-  'found': 'identified',
-  'finds': 'identifies',
-  'help': 'facilitate',
-  'helps': 'facilitates',
-  'helped': 'facilitated',
-  'need': 'require',
-  'needs': 'requires',
-  'needed': 'required',
-  'make': 'produce',
-  'makes': 'produces',
-  'made': 'produced',
-  'look at': 'examine',
-  'looks at': 'examines',
-  'about': 'regarding',
-  'also': 'furthermore',
-  'but': 'however',
-  'so': 'therefore',
-  'because': 'due to the fact that',
-  'very': 'highly',
-  'really': 'genuinely',
-  'good': 'effective',
-  'bad': 'problematic',
-  'thing': 'factor',
-  'things': 'factors',
-  'way': 'approach',
-  'ways': 'approaches',
-  'people': 'research participants',
-  'study': 'investigation',
-  'studies': 'investigations',
-  'paper': 'study',
-  'idea': 'concept',
-  'ideas': 'concepts',
+const SYNONYM_POOLS: Record<string, string[]> = {
+  'a lot of': ['numerous', 'a substantial number of', 'many'],
+  'in order to': ['to', 'so as to'],
+  'due to the fact that': ['because', 'since', 'given that'],
+  'look at': ['examine', 'analyze', 'investigate'],
+  'looks at': ['examines', 'analyzes', 'investigates'],
+  'looked at': ['examined', 'analyzed', 'investigated'],
+  'find out': ['determine', 'establish', 'ascertain'],
+  'show': ['demonstrate', 'illustrate', 'indicate'],
+  'shows': ['demonstrates', 'illustrates', 'indicates'],
+  'showed': ['demonstrated', 'illustrated', 'indicated'],
+  'use': ['employ', 'utilize', 'apply'],
+  'uses': ['employs', 'utilizes', 'applies'],
+  'used': ['employed', 'utilized', 'applied'],
+  'using': ['employing', 'utilizing', 'applying'],
+  'important': ['significant', 'essential', 'critical'],
+  'big': ['substantial', 'considerable', 'major'],
+  'small': ['limited', 'minor', 'modest'],
+  'many': ['numerous', 'several', 'multiple'],
+  'get': ['obtain', 'acquire', 'derive'],
+  'got': ['obtained', 'acquired', 'derived'],
+  'find': ['identify', 'observe', 'detect'],
+  'found': ['identified', 'observed', 'detected'],
+  'finds': ['identifies', 'observes', 'detects'],
+  'need': ['require', 'necessitate'],
+  'needs': ['requires', 'necessitates'],
+  'needed': ['required', 'necessitated'],
+  'make': ['generate', 'produce', 'create'],
+  'makes': ['generates', 'produces', 'creates'],
+  'made': ['generated', 'produced', 'created'],
+  'about': ['regarding', 'concerning', 'with respect to'],
+  'also': ['furthermore', 'additionally', 'moreover'],
+  'but': ['however', 'nevertheless', 'conversely'],
+  'so': ['therefore', 'consequently', 'thus'],
+  'because': ['since', 'as', 'given that'],
+  'very': ['highly', 'particularly', 'notably'],
+  'really': ['substantially', 'notably', 'genuinely'],
+  'good': ['effective', 'beneficial', 'favorable'],
+  'bad': ['detrimental', 'problematic', 'adverse'],
+  'thing': ['factor', 'element', 'aspect'],
+  'things': ['factors', 'elements', 'aspects'],
+  'way': ['approach', 'method', 'manner'],
+  'ways': ['approaches', 'methods', 'strategies'],
+  'people': ['individuals', 'participants', 'respondents'],
+  'study': ['investigation', 'analysis', 'research'],
+  'studies': ['investigations', 'analyses', 'research works'],
+  'paper': ['article', 'manuscript', 'study'],
+  'idea': ['concept', 'notion', 'proposition'],
+  'ideas': ['concepts', 'notions', 'propositions'],
+  'change': ['alter', 'modify', 'shift'],
+  'changes': ['alters', 'modifies', 'shifts'],
+  'changed': ['altered', 'modified', 'shifted'],
+  'improve': ['enhance', 'strengthen', 'advance'],
+  'improves': ['enhances', 'strengthens', 'advances'],
+  'improved': ['enhanced', 'strengthened', 'advanced'],
 };
 
-function replaceSynonyms(text: string, mode: Mode): string {
+const FORMAL_OPENERS = [
+  'Evidence indicates that ',
+  'Research suggests that ',
+  'Notably, ',
+  'In academic contexts, ',
+];
+
+function applyGrammarSafePhrases(text: string): string {
+  let s = text;
+  // "help(s/ed) [pronoun/noun] [base verb]" -> "assist(s/ed) [pronoun/noun] in [verb-ing]"
+  s = s.replace(
+    /\b(help|helps|helped)\s+(them|us|students|researchers|authors|writers|users|individuals)\s+(write|learn|understand|find|create|analyze|develop|improve)\b/gi,
+    (_, verb, obj, action) => {
+      const v =
+        verb.toLowerCase() === 'helps'
+          ? 'assists'
+          : verb.toLowerCase() === 'helped'
+            ? 'assisted'
+            : 'assist';
+      const gerund = action.toLowerCase().endsWith('e')
+        ? `${action.toLowerCase().slice(0, -1)}ing`
+        : `${action.toLowerCase()}ing`;
+      const formattedVerb = verb[0] === verb[0].toUpperCase() ? v[0].toUpperCase() + v.slice(1) : v;
+      return `${formattedVerb} ${obj} in ${gerund}`;
+    }
+  );
+  // Remaining standalone "help" -> "support"
+  s = s.replace(/\bhelp\b/gi, (m) => (m[0] === 'H' ? 'Support' : 'support'));
+  s = s.replace(/\bhelps\b/gi, (m) => (m[0] === 'H' ? 'Supports' : 'supports'));
+  s = s.replace(/\bhelped\b/gi, (m) => (m[0] === 'H' ? 'Supported' : 'supported'));
+  return s;
+}
+
+function restructureClause(sentence: string, mode: Mode): string {
+  let s = sentence;
+
+  // First-person academic conversions
+  s = s.replace(/^We\s+(demonstrate|show|identify|find|observe|argue)\s+that\s+/i, (_, v) => {
+    return `This investigation ${v.toLowerCase().endsWith('s') ? v.toLowerCase() : `${v.toLowerCase()}s`} that `;
+  });
+  s = s.replace(/^I\s+think\s+(that\s+)?/i, 'It is argued that ');
+  s = s.replace(/^It\s+is\s+important\s+to\s+/i, mode === 'concise' ? 'Researchers must ' : 'It is essential to ');
+
+  // Flip "X because Y." -> "Because Y, X." in formal/fluent modes when clean single clause
+  if (mode !== 'concise' && !s.includes(',') && /\bbecause\b/i.test(s)) {
+    const match = s.match(/^(.+?)\s+because\s+(.+?)([.!?])$/i);
+    if (match && match[1].split(' ').length >= 3 && match[2].split(' ').length >= 3) {
+      const mainClause = match[1][0].toLowerCase() + match[1].slice(1);
+      const reasonClause = match[2];
+      const punct = match[3];
+      s = `Given that ${reasonClause}, ${mainClause}${punct}`;
+    }
+  }
+
+  return s;
+}
+
+function replaceSynonymsWithRotation(text: string, mode: Mode, usageCounts: Record<string, number>): string {
   let out = text;
-  // Long phrases first so "a lot of" is replaced before "a"
-  const keys = Object.keys(SYNONYMS).sort((a, b) => b.length - a.length);
+  const keys = Object.keys(SYNONYM_POOLS).sort((a, b) => b.length - a.length);
+
   for (const key of keys) {
-    const replacement = mode === 'concise' && ['furthermore', 'therefore', 'due to the fact that'].includes(SYNONYMS[key])
-      ? key // in concise mode keep short connectors
-      : SYNONYMS[key];
+    if (mode === 'concise' && ['also', 'but', 'so', 'because', 'many'].includes(key)) {
+      continue;
+    }
     const regex = new RegExp(`\\b${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi');
     out = out.replace(regex, (match) => {
-      // Keep first letter capitalisation
+      const pool = SYNONYM_POOLS[key];
+      const count = usageCounts[key] || 0;
+      usageCounts[key] = count + 1;
+      const replacement = pool[count % pool.length];
+
       if (match[0] === match[0].toUpperCase()) {
         return replacement[0].toUpperCase() + replacement.slice(1);
       }
@@ -82,26 +149,42 @@ function paraphraseUserText(input: string, mode: Mode): string {
     .map((s) => s.trim())
     .filter(Boolean);
 
-  const transformed = sentences.map((sentence) => {
-    let s = replaceSynonyms(sentence, mode);
+  const usageCounts: Record<string, number> = {};
+
+  const transformed = sentences.map((sentence, idx) => {
+    let s = applyGrammarSafePhrases(sentence);
+    s = restructureClause(s, mode);
+    s = replaceSynonymsWithRotation(s, mode, usageCounts);
 
     if (mode === 'formal') {
-      // "We show that X" -> "This study demonstrates that X"
-      s = s.replace(/^We\s+/i, 'This study ');
-      s = s.replace(/^I\s+think\s+/i, 'It is argued that ');
-      if (!/^(This|It|The|Furthermore|However|Therefore|In|According|Based)/i.test(s)) {
-        s = `It is evident that ${s[0].toLowerCase() + s.slice(1)}`;
+      if (
+        idx === 0 &&
+        !/^(This|It|The|Furthermore|However|Therefore|In|According|Based|Given|Research|Evidence|Notably)/i.test(s)
+      ) {
+        const opener = FORMAL_OPENERS[idx % FORMAL_OPENERS.length];
+        s = `${opener}${s[0].toLowerCase() + s.slice(1)}`;
       }
     }
+
     if (mode === 'concise') {
       s = s.replace(/\b(in order to)\b/gi, 'to');
       s = s.replace(/\b(due to the fact that)\b/gi, 'because');
       s = s.replace(/\b(a substantial number of)\b/gi, 'many');
-      s = s.replace(/\b(it is evident that)\b/gi, '');
+      s = s.replace(/\b(with respect to)\b/gi, 'regarding');
+      s = s.replace(/\b(it is evident that|it is important to note that)\b/gi, '');
+      s = s.replace(/\s{2,}/g, ' ').trim();
+      if (s.length > 0) {
+        s = s[0].toUpperCase() + s.slice(1);
+      }
     }
+
     if (mode === 'fluent') {
-      s = s.replace(/^This study /i, 'In this study, ');
+      s = s.replace(/^This investigation /i, 'In this investigation, ');
+      if (idx > 0 && !/^(However|Therefore|Furthermore|Additionally|Given|In|Thus|Consequently)/i.test(s)) {
+        s = `Additionally, ${s[0].toLowerCase() + s.slice(1)}`;
+      }
     }
+
     return s.trim();
   });
 
@@ -145,10 +228,10 @@ export default function ParaphraserPage() {
           Free Academic Paraphraser for Researchers
         </h1>
         <p className="mt-2 text-sm sm:text-base text-slate-600">
-          Paste your own sentences. This tool rewrites <b>your text</b> with academic synonyms and structure - not a canned example.
+          Paste your own sentences to restructure clauses and refine academic vocabulary directly in your browser.
         </p>
         <p className="mt-2 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-          Rule-based helper, not AI rewriting. Always check the meaning and cite the original source.
+          Rule-based academic rewriting helper. Always verify meaning and cite your original source.
         </p>
       </div>
 
@@ -204,8 +287,14 @@ export default function ParaphraserPage() {
                 </button>
               )}
             </div>
-            <div className="w-full min-h- p-4 text-sm bg-emerald-50/40 border border-emerald-200 rounded-2xl text-slate-800 leading-relaxed overflow-y-auto">
-              {outputText ? <p>{outputText}</p> : <span className="text-slate-400 italic">Paste your text, choose a mode, and click Paraphrase. The output will be YOUR text rewritten.</span>}
+            <div className="w-full min-h-[176px] p-4 text-sm bg-emerald-50/40 border border-emerald-200 rounded-2xl text-slate-800 leading-relaxed overflow-y-auto">
+              {outputText ? (
+                <p>{outputText}</p>
+              ) : (
+                <span className="text-slate-400 italic">
+                  Paste your text, choose a mode, and click Paraphrase My Text.
+                </span>
+              )}
             </div>
           </div>
         </div>
