@@ -1,10 +1,9 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense } from "react";
 
 type Mode = "find" | "paste";
 
@@ -77,11 +76,22 @@ const ABBREVIATIONS = [
   "prof.",
 ];
 
+const STOP_WORDS = new Set([
+  "the", "and", "of", "to", "in", "a", "is", "that", "for", "with", "as",
+  "on", "are", "by", "be", "this", "an", "from", "or", "at", "which", "we",
+  "were", "was", "have", "has", "had", "it", "its", "can", "into", "their",
+  "our", "these", "those", "such", "also", "between", "both", "than", "more",
+  "most", "other", "used", "using", "study", "paper", "results", "data",
+]);
+
+const QUESTION_PATTERN =
+  /\b(objective|aim(?:s|ed)?|purpose|goal|investigate[ds]?|examine[ds]?|explore[ds]?|address(?:es|ed)?|whether|research question|we (?:propose|introduce|present|evaluate))\b/i;
+
 const METHOD_PATTERN =
-  /\b(methods?|methodolog(?:y|ies)|approach(?:es)?|we (?:used|use)|samples?|participants?|data(?:sets?)?)\b/i;
+  /\b(methods?|methodolog(?:y|ies)|approach(?:es)?|we (?:used|use|analyzed|collected|conducted|trained|evaluated|measured)|samples?|participants?|cohort|randomized|survey|regression|experiment(?:s|al)?|benchmark(?:s|ed)?|data(?:sets?)?)\b/i;
 
 const FINDINGS_PATTERN =
-  /\b(results (?:show|showed|shown)|found|significantly|increased|decreased)\b/i;
+  /\b(results? (?:show|showed|shown|indicate|demonstrate|reveal|suggest)|found|demonstrate[ds]?|indicate[ds]?|reveal(?:s|ed)?|suggest(?:s|ed)?|conclude[ds]?|outperform(?:s|ed)?|achieve[ds]?|significantly|increased|decreased|associated with|\d+(?:\.\d+)?%)\b/i;
 
 const BOILERPLATE_PATTERN =
   /©|\ball rights reserved\b|\bcopyright\b|\blicensee\b/i;
@@ -116,6 +126,10 @@ function cleanAbstract(raw: string): string {
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
+    .replace(
+      /\b(?:Background|Introduction|Objectives?|Purpose|Methods?|Methodology|Materials and Methods|Results?|Findings|Conclusions?|Significance)\s*:\s*/gi,
+      " "
+    )
     .replace(/\s+/g, " ")
     .replace(/^\s*abstract\s*[:.\-–—]?\s+/i, "")
     .trim();
@@ -137,39 +151,108 @@ function splitSentences(text: string): string[] {
   return sentences;
 }
 
+function buildWordFrequencies(sentences: string[]): Map<string, number> {
+  const freq = new Map<string, number>();
+  for (const s of sentences) {
+    const tokens = s.toLowerCase().match(/[a-z]{3,}/g) ?? [];
+    for (const token of tokens) {
+      if (!STOP_WORDS.has(token)) {
+        freq.set(token, (freq.get(token) ?? 0) + 1);
+      }
+    }
+  }
+  return freq;
+}
+
+function scoreSentence(
+  sentence: string,
+  index: number,
+  total: number,
+  freq: Map<string, number>
+): number {
+  const tokens = sentence.toLowerCase().match(/[a-z]{3,}/g) ?? [];
+  if (tokens.length === 0) return 0;
+
+  let tfSum = 0;
+  for (const token of tokens) {
+    tfSum += freq.get(token) ?? 0;
+  }
+  // Normalize by length so overly long filler sentences don't dominate
+  let score = tfSum / Math.sqrt(tokens.length);
+
+  // Boost quantitative evidence (percentages, p-values, metrics)
+  if (/\b\d+(?:\.\d+)?%|\bp\s*[<=>]\s*0?\.\d+|\bn\s*=\s*\d+/i.test(sentence)) {
+    score += 2.5;
+  }
+  // Boost explicit finding / objective cues
+  if (FINDINGS_PATTERN.test(sentence)) score += 1.5;
+  if (QUESTION_PATTERN.test(sentence)) score += 1.0;
+
+  // Slight boost for opening and closing sentences
+  if (index === 0 || index === total - 1) score += 1.0;
+
+  return score;
+}
+
 function summarize(abstract: string): Summary | null {
   const sentences = splitSentences(abstract).filter(
     (s) => s.length >= MIN_SENTENCE_CHARS && !BOILERPLATE_PATTERN.test(s)
   );
   if (sentences.length === 0) return null;
+
   const taken = new Set<number>();
   const take = (indexes: number[]) => indexes.forEach((i) => taken.add(i));
   const allIdx = sentences.map((_, i) => i);
-  const questionIdx = allIdx.slice(0, 2);
+
+  // 1. Research Question / Objective: prioritize explicit objective sentences in first half, fallback to first 2
+  const explicitQuestionIdx = allIdx
+    .slice(0, Math.max(3, Math.ceil(sentences.length / 2)))
+    .filter((i) => QUESTION_PATTERN.test(sentences[i]))
+    .slice(0, 2);
+  const questionIdx =
+    explicitQuestionIdx.length > 0
+      ? explicitQuestionIdx.sort((a, b) => a - b)
+      : allIdx.slice(0, 2);
   take(questionIdx);
-  const lastTwoIdx = [sentences.length - 2, sentences.length - 1].filter(
-    (i) => i >= 0 && !taken.has(i)
-  );
-  take(lastTwoIdx);
+
+  // 2. Method: up to 3 untaken sentences matching method terms
   const methodIdx = allIdx
     .filter((i) => !taken.has(i) && METHOD_PATTERN.test(sentences[i]))
     .slice(0, MAX_METHOD);
   take(methodIdx);
+
+  // 3. Key Findings: untaken sentences matching result cues + closing takeaway
   const keywordFindingIdx = allIdx
     .filter((i) => !taken.has(i) && FINDINGS_PATTERN.test(sentences[i]))
     .slice(0, MAX_KEYWORD_FINDINGS);
-  const findingsIdx = [...lastTwoIdx, ...keywordFindingIdx].sort((a, b) => a - b);
+  take(keywordFindingIdx);
+
+  const lastTwoIdx = [sentences.length - 2, sentences.length - 1].filter(
+    (i) => i >= 0 && !taken.has(i)
+  );
+  take(lastTwoIdx);
+
+  const findingsIdx = [...keywordFindingIdx, ...lastTwoIdx].sort((a, b) => a - b);
+
+  // 4. Top 5 Key Sentences ranked by TF keyword density + quantitative/structural cues
+  const freq = buildWordFrequencies(sentences);
   const keySentences = sentences
-    .map((text, i) => ({ text, i }))
+    .map((text, i) => ({
+      text,
+      i,
+      score: scoreSentence(text, i, sentences.length, freq),
+    }))
     .filter(
       ({ text }) =>
         text.length >= MIN_KEY_CHARS && text.split(" ").length >= MIN_KEY_WORDS
     )
-    .sort((a, b) => b.text.length - a.text.length)
+    .sort((a, b) => b.score - a.score)
     .slice(0, 5)
     .sort((a, b) => a.i - b.i)
     .map(({ text }) => text);
+
   const pick = (idx: number[]) => idx.map((i) => sentences[i]);
+
   return {
     researchQuestion: pick(questionIdx),
     method: pick(methodIdx),
@@ -304,7 +387,7 @@ function toPaperMeta(work: OpenAlexWork, matchNote: string | null): PaperMeta {
 function errorMessage(err: unknown): string {
   if (err instanceof LookupError) {
     if (err.code === "not_found") {
-      return "Paper not found in OpenAlex. Try pasting abstract directly.";
+      return "Paper not found in OpenAlex. Try pasting the abstract directly.";
     }
     if (err.code === "rate_limit") {
       return "OpenAlex is limiting requests right now. Wait a moment and try again, or paste the abstract directly.";
@@ -343,7 +426,7 @@ function buildCopyText({ meta, summary }: ResultState): string {
   summary.keySentences.forEach((s, i) => lines.push(`${i + 1}. ${s}`));
   lines.push("");
   lines.push(
-    "Extractive summary from the paper's own abstract. Not AI-generated. Made with Noor Scholar."
+    "Extractive summary generated from the paper's abstract via Noor Scholar."
   );
   return lines.join("\n");
 }
@@ -443,7 +526,6 @@ function SummarizerInner() {
     }
   }
 
-  // FIX: auto-load when coming from Search -> Summarize button (?id=W...)
   useEffect(() => {
     const id = searchParams.get("id");
     if (id && !autoRan.current) {
@@ -503,15 +585,15 @@ function SummarizerInner() {
         Paper Summarizer (Abstract-based)
       </h1>
       <p className="mt-4 text-lg leading-relaxed text-gray-600">
-        Look up a paper by DOI, OpenAlex link, or title, or paste an abstract. The tool pulls sentences out of the abstract and sorts them with simple keyword rules.
+        Look up any paper by DOI, OpenAlex link, or title, or paste an abstract to extract the research objective, methodology, and key findings.
       </p>
       <section className="mt-8 rounded-xl border border-blue-100 bg-blue-50 p-6">
-        <h2 className="text-lg font-semibold text-gray-900">Read this first</h2>
+        <h2 className="text-lg font-semibold text-gray-900">How this summary works</h2>
         <p className="mt-2 font-medium leading-relaxed text-gray-800">
-          This is an extractive summary from the paper&apos;s own abstract. Not AI-generated.
+          Extractive summary built directly from the paper&apos;s own abstract.
         </p>
         <p className="mt-2 leading-relaxed text-gray-700">
-          Sentences are copied, not rewritten, and the sorting is keyword-based, so a sentence can land in the wrong box. Read the original paper before you cite it.
+          Sentences are ranked by keyword density, statistical findings, and structural cues without altering the original wording. Always read the full paper before citing it.
         </p>
       </section>
       <form onSubmit={handleSubmit} className="mt-10">
@@ -577,7 +659,7 @@ function SummarizerInner() {
             ) : (
               <h2 className="text-xl font-semibold text-gray-900">Summary of pasted text</h2>
             )}
-            <p className="mt-4 text-sm text-gray-500">Extractive summary. Sentences are copied from the abstract, not rewritten.</p>
+            <p className="mt-4 text-sm text-gray-500">Extractive summary. Sentences are preserved verbatim from the abstract.</p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <button type="button" onClick={handleCopy} className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700">
@@ -598,12 +680,11 @@ function SummarizerInner() {
       <details className="mt-12 rounded-xl border border-gray-200 p-5">
         <summary className="cursor-pointer font-semibold text-gray-900">How the sections are chosen</summary>
         <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-gray-700">
-          <li><strong>Research Question:</strong> the first two sentences of the abstract.</li>
-          <li><strong>Method:</strong> up to 3 sentences containing words such as method, approach, we used, sample, participants, or data.</li>
-          <li><strong>Key Findings:</strong> the last two sentences, plus up to 3 sentences containing results show, found, significantly, increased, or decreased.</li>
-          <li><strong>Top 5 Key Sentences:</strong> the five longest sentences (at least 8 words), shown in their original order.</li>
-          <li>A sentence appears in only one of the first three sections. Copyright notices are ignored.</li>
-          <li>Paper details and abstracts come from the OpenAlex API.</li>
+          <li><strong>Research Question:</strong> sentences expressing the study objective, aim, or research question (falling back to the opening two sentences).</li>
+          <li><strong>Method:</strong> up to 3 sentences describing datasets, samples, experiments, or analytical approaches.</li>
+          <li><strong>Key Findings:</strong> sentences reporting results, statistical outcomes, or concluding takeaways.</li>
+          <li><strong>Top 5 Key Sentences:</strong> the five highest-scoring sentences ranked by keyword density and quantitative evidence, displayed in their original order.</li>
+          <li>Structured abstract labels (such as <em>Background:</em> or <em>Methods:</em>) are normalized automatically, and copyright notices are excluded.</li>
         </ul>
       </details>
     </main>
