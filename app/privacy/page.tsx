@@ -137,8 +137,32 @@ export default function PrivacyPage() {
         <h2 className="text-2xl font-semibold text-gray-900">5. Marketing, targeted advertising, and opting out</h2>
         <p className="mt-3 leading-relaxed text-gray-700">
           We do not send marketing emails and we do not share your information with third
-          parties for their marketing. If we add advertising in the future, we will update
-          this policy and explain how to opt out.
+          parties for their marketing.
+        </p>
+        <p className="mt-3 leading-relaxed text-gray-700">
+          Noor Scholar does not currently display third-party advertisements. If we display
+          advertisements in the future through Google AdSense, Google and its partners may
+          use cookies to serve ads based on your prior visits to this website or other websites.
+        </p>
+        <p className="mt-3 leading-relaxed text-gray-700">
+          Google uses advertising cookies, including the DoubleClick cookie, to enable Google
+          and its partners to serve ads to you based on your visit to Noor Scholar and other
+          sites on the internet. You can opt out of personalized advertising by visiting{" "}
+          <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">
+            Google Ads Settings
+          </a>
+          . You can also opt out of a third-party vendor&apos;s use of cookies for personalized
+          advertising by visiting{" "}
+          <a href="https://www.aboutads.info/choices" target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">
+            aboutads.info/choices
+          </a>
+          .
+        </p>
+        <p className="mt-3 leading-relaxed text-gray-700">
+          We use only essential, first-party cookies that are required for the website to
+          function, such as remembering your saved library in your browser. We do not use
+          cookies to track you across other websites, and we do not sell your personal information.
+          You can control cookies through your browser settings.
         </p>
       </section>
 
