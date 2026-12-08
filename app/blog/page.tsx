@@ -10,6 +10,15 @@ export const metadata: Metadata = {
 
 const posts = [
   {
+    slug: 'how-to-find-research-papers-for-free',
+    title: 'How to Find Research Papers for Free in 2026 (Without Paying for JSTOR)',
+    excerpt: 'Learn how to find research papers for free in 2026 without JSTOR. 5 free tools, including Noor Scholar with 250M+ papers, instant citations and summarizer.',
+    date: 'December 8, 2026',
+    readTime: '7 min read',
+    category: 'Research Tools',
+    image: '/images/blog/student-finding-research-papers.svg',
+  },
+  {
     slug: 'best-google-scholar-alternatives',
     title: 'Best Google Scholar Alternatives in 2026 (Free & Better Tools)',
     excerpt: 'Looking for a Google Scholar alternative? Compare the 7 best free tools in 2026: Noor Scholar, Semantic Scholar, OpenAlex, and more.',
