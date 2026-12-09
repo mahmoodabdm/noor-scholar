@@ -10,6 +10,15 @@ export const metadata: Metadata = {
 
 const posts = [
   {
+    slug: 'how-to-write-an-abstract-for-a-research-paper',
+    title: 'How to Write an Abstract for a Research Paper: With Examples',
+    excerpt: 'Learn how to write a clear, concise abstract in 5 steps. Includes good vs bad examples, word counts, and mistakes to avoid.',
+    date: 'December 10, 2026',
+    readTime: '7 min read',
+    category: 'Academic Writing',
+    image: '/abstract-writing.jpg',
+  },
+  {
     slug: 'how-to-find-research-papers-for-free',
     title: 'How to Find Research Papers for Free in 2026 (Without Paying for JSTOR)',
     excerpt: 'Learn how to find research papers for free in 2026 without JSTOR. 5 free tools, including Noor Scholar with 250M+ papers, instant citations and summarizer.',
@@ -47,12 +56,12 @@ const posts = [
   },
   {
     slug: 'how-to-write-a-literature-review',
-    title: 'How to Write a Literature Review in 2026',
-    excerpt: 'Step-by-step guide to writing a strong literature review, with structure, examples, and common mistakes to avoid.',
-    date: 'November 10, 2026',
-    readTime: '9 min read',
+    title: 'How to Write a Literature Review: Step-by-Step Guide for Students',
+    excerpt: 'Learn how to write a literature review step by step: find sources, organize themes, synthesize research, and avoid common mistakes. With examples for students.',
+    date: 'December 9, 2026',
+    readTime: '8 min read',
     category: 'Academic Writing',
-    image: '/blog/plagiarism-hero.jpg',
+    image: '/literature-review.jpg',
   },
   {
     slug: 'how-to-cite-research-paper-apa',
