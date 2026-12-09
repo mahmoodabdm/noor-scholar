@@ -5,10 +5,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${baseUrl}/`, lastModified: now, changeFrequency: 'weekly', priority: 1 },
     { url: `${baseUrl}/blog`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${baseUrl}/blog/how-to-write-an-abstract-for-a-research-paper`, lastModified: new Date('2026-12-10'), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/blog/how-to-find-research-papers-for-free`, lastModified: new Date('2026-12-08'), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/blog/how-to-avoid-plagiarism`, lastModified: new Date('2026-11-28'), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/blog/mla-vs-apa-vs-chicago`, lastModified: new Date('2026-11-13'), changeFrequency: 'monthly', priority: 0.8 },
-    { url: `${baseUrl}/blog/how-to-write-a-literature-review`, lastModified: new Date('2026-11-10'), changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${baseUrl}/blog/how-to-write-a-literature-review`, lastModified: new Date('2026-12-09'), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/blog/how-to-cite-research-paper-apa`, lastModified: new Date('2026-11-05'), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/blog/how-to-read-research-paper`, lastModified: new Date('2026-11-02'), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/blog/best-google-scholar-alternatives`, lastModified: new Date('2026-11-30'), changeFrequency: 'monthly', priority: 0.8 },
