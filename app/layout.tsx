@@ -1,4 +1,4 @@
-import { Analytics } from '@vercel/analytics/react'; // <-- ضيف هذا
+import { Analytics } from '@vercel/analytics/react';
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import Navbar from '@/components/Navbar';
@@ -11,7 +11,7 @@ const OG_IMAGE = `${APP_URL}/og-image.jpg`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),
-  title: { default: 'Noor Scholar - Free Academic Search Engine', template: '%s | Noor Scholar' },
+  title: { default: 'Noor Scholar - Free Academic Search Engine', template: '%s' },
   description: 'Search 250M+ research papers for free. Find open-access literature, generate APA/MLA citations.',
   verification: { google: 'ETPfVPigvC2gkq5AC_ny9R9Shc4Zq2LMgoGQKQt1UN4' },
   openGraph: {
@@ -48,7 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Navbar />
         <main className="flex-1 flex flex-col">{children}</main>
         <Footer />
-        <Analytics /> {/* <-- ضيف هذا */}
+        <Analytics />
       </body>
     </html>
   );
