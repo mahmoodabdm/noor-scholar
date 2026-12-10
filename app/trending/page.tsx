@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getTrending, getSpotlight, getHiddenGems, CATEGORIES, authorLine, clip, toHashTag } from "@/lib/openalex";
+import { getTrending, getSpotlight, getHiddenGems, CATEGORIES, authorLine, clip, toHashtag } from "@/lib/openalex";
 
 export const revalidate = 3600;
 
