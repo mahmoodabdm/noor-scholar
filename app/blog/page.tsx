@@ -10,6 +10,15 @@ export const metadata: Metadata = {
 
 const posts = [
   {
+    slug: 'how-to-paraphrase-without-plagiarizing',
+    title: 'How to Paraphrase Without Plagiarizing (7 Rules Students Must Follow)',
+    excerpt: 'Learn how to paraphrase without plagiarizing. Seven clear rules with good and bad examples, plus how to cite paraphrased text in APA and MLA.',
+    date: 'December 10, 2026',
+    readTime: '6 min read',
+    category: 'Academic Writing',
+    image: '/how-to-paraphrase-without-plagiarizing.jpg',
+  },
+  {
     slug: 'how-to-write-an-abstract-for-a-research-paper',
     title: 'How to Write an Abstract for a Research Paper: With Examples',
     excerpt: 'Learn how to write a clear, concise abstract in 5 steps. Includes good vs bad examples, word counts, and mistakes to avoid.',
