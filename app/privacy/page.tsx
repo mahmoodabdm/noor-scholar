@@ -6,6 +6,14 @@ export const metadata: Metadata = {
   description:
     "How Noor Scholar collects, uses, and protects your information. An independent project built on OpenAlex. No account required, no personal data sold.",
   alternates: { canonical: "https://noor-scholar.vercel.app/privacy" },
+  openGraph: {
+    title: "Privacy Policy | Noor Scholar",
+    description:
+      "How Noor Scholar collects, uses, and protects your information. An independent project built on OpenAlex.",
+    url: "https://noor-scholar.vercel.app/privacy",
+    siteName: "Noor Scholar",
+    type: "website",
+  },
 };
 
 export default function PrivacyPage() {
@@ -15,7 +23,7 @@ export default function PrivacyPage() {
       <h1 className="mt-2 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
         Privacy Policy
       </h1>
-      <p className="mt-3 text-sm text-gray-500">Effective date: December 9, 2026</p>
+      <p className="mt-3 text-sm text-gray-500">Effective date: December 10, 2026</p>
       <p className="mt-4 text-lg leading-relaxed text-gray-600">
         Noor Scholar is committed to protecting your privacy. We collect as little
         information as possible to run this service. We do not sell your personal
@@ -67,8 +75,10 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Text you paste into tools:</strong> if you paste text into the
-            Summarizer or Paraphraser, that text is processed in your browser to produce
-            a result. We do not store it on our servers.
+            Summarizer, Paraphraser, Plagiarism Checker, Translator, or Citation Generator,
+            that text is processed in your browser to produce a result. For translation,
+            your text may be sent securely to a translation service for translation only
+            and is not stored or sold. We do not store your pasted text on our servers.
           </li>
         </ul>
         <p className="mt-3 leading-relaxed text-gray-700">
@@ -86,8 +96,9 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Automatically:</strong> when you use the site, our hosting provider
-            Vercel and analytics may log basic technical data such as IP address, browser,
-            and page views. This is used to keep the site fast and secure.
+            Vercel and Vercel Analytics may log basic technical data such as IP address, browser,
+            and page views. Vercel Analytics does not use cookies to track you across other websites.
+            This is used to keep the site fast and secure.
           </li>
           <li>
             <strong>From OpenAlex:</strong> when you search, we show public scholarly
@@ -120,9 +131,12 @@ export default function PrivacyPage() {
         <p className="mt-3 leading-relaxed text-gray-700">We may share limited information only with:</p>
         <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-gray-700">
           <li>
-            <strong>Service providers:</strong> Vercel (hosting) and OpenAlex (scholarly
+            <strong>Service providers:</strong> Vercel (hosting and Vercel Analytics) and OpenAlex (scholarly
             data). They process data only to provide their services and under their own
             privacy policies.
+          </li>
+          <li>
+            <strong>Translation service:</strong> when you use the Translator, your text is sent to the translation provider only to produce the translation.
           </li>
           <li>
             <strong>Public authorities:</strong> only if required by law or legal process.
@@ -134,14 +148,24 @@ export default function PrivacyPage() {
       </section>
 
       <section className="mt-12">
-        <h2 className="text-2xl font-semibold text-gray-900">5. Marketing, targeted advertising, and opting out</h2>
+        <h2 className="text-2xl font-semibold text-gray-900">5. Cookies, localStorage, marketing, and advertising</h2>
         <p className="mt-3 leading-relaxed text-gray-700">
           We do not send marketing emails and we do not share your information with third
           parties for their marketing.
         </p>
         <p className="mt-3 leading-relaxed text-gray-700">
-          Noor Scholar does not currently display third-party advertisements. If we display
-          advertisements in the future through Google AdSense, Google and its partners may
+          <strong>Cookies:</strong> We use only essential, first-party cookies that are required for the website to
+          function. We do not use cookies to track you across other websites, and we do not sell your personal information.
+          You can control cookies through your browser settings.
+        </p>
+        <p className="mt-3 leading-relaxed text-gray-700">
+          <strong>localStorage:</strong> Your saved library is stored only in your browser&apos;s localStorage on your
+          device. We do not receive or store your saved papers on our servers. Clearing your browser data
+          will delete your library.
+        </p>
+        <p className="mt-3 leading-relaxed text-gray-700">
+          <strong>Advertising:</strong> Noor Scholar does not currently display ads. This page will be updated
+          before any ads are shown. If we display advertisements in the future through Google AdSense, Google and its partners may
           use cookies to serve ads based on your prior visits to this website or other websites.
         </p>
         <p className="mt-3 leading-relaxed text-gray-700">
@@ -157,12 +181,6 @@ export default function PrivacyPage() {
             aboutads.info/choices
           </a>
           .
-        </p>
-        <p className="mt-3 leading-relaxed text-gray-700">
-          We use only essential, first-party cookies that are required for the website to
-          function, such as remembering your saved library in your browser. We do not use
-          cookies to track you across other websites, and we do not sell your personal information.
-          You can control cookies through your browser settings.
         </p>
       </section>
 
