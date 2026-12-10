@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { resolvePaper, authorLine } from "@/lib/openalex";
 
 export const revalidate = 3600;
@@ -13,12 +14,7 @@ export const metadata: Metadata = {
 export default async function PaperPage({ params }: { params: { id: string } }) {
   const paper = await resolvePaper(params.id);
   if (!paper) {
-    return (
-      <main style={{ maxWidth: 800, margin: "0 auto", padding: 20 }}>
-        <h1>Paper not found</h1>
-        <a href="/trending">← Back to Trending</a>
-      </main>
-    );
+    notFound();
   }
 
   const cover = `https://picsum.photos/seed/${paper.id}/1200/400`;
