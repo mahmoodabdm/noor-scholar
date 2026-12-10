@@ -111,13 +111,28 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2 text-sm text-slate-400">
               <li>
-                <Link href="/tools/citation-generator" className="hover:text-white transition-colors">
-                  Citation Generator
+                <Link href="/tools/paraphraser" className="hover:text-white transition-colors">
+                  Paraphraser
                 </Link>
               </li>
               <li>
                 <Link href="/tools/summarizer" className="hover:text-white transition-colors">
-                  Paper Summarizer
+                  Summarizer
+                </Link>
+              </li>
+              <li>
+                <Link href="/tools/plagiarism-checker" className="hover:text-white transition-colors">
+                  Plagiarism Checker
+                </Link>
+              </li>
+              <li>
+                <Link href="/tools/translator" className="hover:text-white transition-colors">
+                  Translator
+                </Link>
+              </li>
+              <li>
+                <Link href="/tools/citation-generator" className="hover:text-white transition-colors">
+                  Citation Generator
                 </Link>
               </li>
             </ul>
@@ -135,13 +150,43 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/blog/how-to-cite-research-paper-apa" className="hover:text-white transition-colors">
-                  How to Cite in APA 7th
+                <Link href="/blog/how-to-write-an-abstract-for-a-research-paper" className="hover:text-white transition-colors">
+                  How to Write an Abstract for a Research Paper
+                </Link>
+              </li>
+              <li>
+                <Link href="/blog/how-to-find-research-papers-for-free" className="hover:text-white transition-colors">
+                  How to Find Research Papers for Free
+                </Link>
+              </li>
+              <li>
+                <Link href="/blog/best-google-scholar-alternatives" className="hover:text-white transition-colors">
+                  Best Google Scholar Alternatives
                 </Link>
               </li>
               <li>
                 <Link href="/blog/how-to-avoid-plagiarism" className="hover:text-white transition-colors">
                   How to Avoid Plagiarism
+                </Link>
+              </li>
+              <li>
+                <Link href="/blog/mla-vs-apa-vs-chicago" className="hover:text-white transition-colors">
+                  MLA vs APA vs Chicago
+                </Link>
+              </li>
+              <li>
+                <Link href="/blog/how-to-write-a-literature-review" className="hover:text-white transition-colors">
+                  How to Write a Literature Review
+                </Link>
+              </li>
+              <li>
+                <Link href="/blog/how-to-cite-research-paper-apa" className="hover:text-white transition-colors">
+                  How to Cite a Research Paper in APA
+                </Link>
+              </li>
+              <li>
+                <Link href="/blog/how-to-read-research-paper" className="hover:text-white transition-colors">
+                  How to Read a Research Paper
                 </Link>
               </li>
               <li>
