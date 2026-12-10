@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/search', '/my-library', '/api/', '/_next/'],
+        disallow: ['/api/', '/search', '/my-library', '/_next/'],
       },
     ],
     sitemap: 'https://noor-scholar.vercel.app/sitemap.xml',
