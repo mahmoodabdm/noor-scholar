@@ -20,7 +20,7 @@ export default async function TrendingPage({ searchParams }: { searchParams: { c
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         {CATEGORIES.map((c) => (
           <a key={c.slug} href={`/trending?cat=${c.slug}`} style={{ padding: "8px 14px", borderRadius: 20, background: c.slug === slug ? "#2563eb" : "#eef2ff", color: c.slug === slug ? "#fff" : "#1e293b", textDecoration: "none", fontWeight: 600 }}>
-            {c.name}
+            {c.label}
           </a>
         ))}
       </div>
