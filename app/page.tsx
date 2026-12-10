@@ -13,7 +13,6 @@ import {
   Search,
   BookOpen,
   TrendingUp,
-  MessageCircle,
   Flame,
   Brain,
   Stethoscope,
@@ -24,15 +23,17 @@ import {
 } from 'lucide-react';
 import SearchBox from '@/components/SearchBox';
 import Trending2026 from '@/components/Trending2026';
+import { CATEGORIES, getTrending, authorLine } from '@/lib/openalex';
 
 export const metadata: Metadata = {
-  alternates: { canonical: '/' },
+  title: { absolute: 'Noor Scholar - Free Academic Search Engine' },
+  alternates: { canonical: 'https://noor-scholar.vercel.app/' },
   openGraph: {
     type: 'website',
-    url: '/',
+    url: 'https://noor-scholar.vercel.app/',
     siteName: 'Noor Scholar',
     locale: 'en_US',
-    title: 'Noor Scholar – Find, Save & Cite Research in One Place',
+    title: 'Noor Scholar - Free Academic Search Engine',
     description:
       'Search 250M+ papers, understand them in seconds, save to your library, and generate APA, MLA, and Chicago citations — no account needed.',
     images: [
@@ -46,7 +47,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Noor Scholar – Find, Save & Cite Research in One Place',
+    title: 'Noor Scholar - Free Academic Search Engine',
     description:
       'Search 250M+ papers, understand them in seconds, save to your library, and generate APA, MLA, and Chicago citations — no account needed.',
     images: ['https://noor-scholar.vercel.app/og-image.jpg'],
@@ -140,7 +141,11 @@ const faqSchema = {
   })),
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  // Server-rendered featured papers so crawlers see real content in the HTML
+  const allCategory = CATEGORIES.find((c) => c.slug === 'all')!;
+  const featured = await getTrending(allCategory, 3);
+
   return (
     <div className="flex-1 flex flex-col bg-white">
       <script
@@ -303,7 +308,37 @@ export default function HomePage() {
         <Trending2026 />
       </div>
 
-      {/* Trending + Chat Teaser */}
+      {/* Featured Papers (server-rendered so crawlers see real content) */}
+      {featured.length > 0 && (
+        <section className="py-12 bg-white border-t border-slate-200">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6">
+            <h2 className="text-2xl font-extrabold text-slate-900 mb-6">
+              Featured Papers
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {featured.map((p) => (
+                <Link
+                  key={p.id}
+                  href={`/paper/${p.id}`}
+                  className="rounded-2xl border border-slate-200 bg-white hover:border-blue-300 hover:shadow-md transition-all block overflow-hidden"
+                >
+                  <div className="p-5">
+                    <BookOpen className="w-5 h-5 text-blue-600 mb-3" />
+                    <h3 className="font-bold text-slate-900 mb-2">{p.title}</h3>
+                    <p className="text-sm text-slate-600">{authorLine(p)}</p>
+                    <p className="text-xs text-slate-500 mt-1">
+                      {p.year ? `${p.year} · ` : ''}
+                      {p.citations.toLocaleString('en-US')} citations
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Trending Teaser */}
       <section className="py-12 bg-white border-t border-slate-200">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-2 gap-6">
           <Link
@@ -327,16 +362,16 @@ export default function HomePage() {
             className="rounded-2xl border border-slate-200 hover:border-blue-300 hover:shadow-md transition-all block overflow-hidden"
           >
             <div className="p-6">
-              <MessageCircle className="w-6 h-6 text-emerald-600 mb-3" />
+              <Layers className="w-6 h-6 text-emerald-600 mb-3" />
               <h3 className="font-bold text-slate-900 mb-1">
-                Chat with any paper
+                Explore Trending Papers
               </h3>
               <p className="text-sm text-slate-600">
-                Paste a DOI or title and ask questions - what did they find?
-                What method did they use?
+                Browse the most cited and trending papers across all fields in
+                2026
               </p>
               <span className="text-blue-600 text-sm font-semibold">
-                Chat with a paper →
+                Explore Trending Papers →
               </span>
             </div>
           </Link>
