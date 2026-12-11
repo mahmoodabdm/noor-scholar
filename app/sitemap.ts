@@ -5,6 +5,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${baseUrl}/`, lastModified: now, changeFrequency: 'weekly', priority: 1 },
     { url: `${baseUrl}/blog`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${baseUrl}/blog/how-to-write-a-research-proposal`, lastModified: new Date('2026-12-13'), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/blog/how-to-write-an-annotated-bibliography`, lastModified: new Date('2026-12-12'), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/blog/how-to-write-a-research-paper`, lastModified: new Date('2026-12-11'), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/blog/how-to-paraphrase-without-plagiarizing`, lastModified: new Date('2026-12-10'), changeFrequency: 'monthly', priority: 0.8 },
