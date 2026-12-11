@@ -12,6 +12,15 @@ const POSTS_PER_PAGE = 6;
 
 const posts = [
   {
+    slug: 'how-to-write-a-research-proposal',
+    title: 'How to Write a Research Proposal: Examples & 2026 Template',
+    excerpt: 'Learn how to write a research proposal step by step. Includes a 2026 template, title page rules, examples, and free tools to find and cite sources.',
+    date: 'December 13, 2026',
+    readTime: '10 min read',
+    category: 'Academic Writing',
+    image: '/how-to-write-a-research-proposal.jpg',
+  },
+  {
     slug: 'how-to-write-an-annotated-bibliography',
     title: 'How to Write an Annotated Bibliography: Examples & 2026 Guide',
     excerpt: 'Learn how to write an annotated bibliography step by step. Includes APA 7 and MLA 9 examples, formatting rules, and free tools to summarize and cite.',
@@ -75,9 +84,9 @@ const posts = [
     image: '/blog/plagiarism-hero.jpg',
   },
   {
-    slug: 'mla-vs-apa-vs-chicago',
-    title: 'MLA vs APA vs Chicago: Which Citation Style Should You Use? (2026 Guide)',
-    excerpt: 'Confused between MLA, APA, and Chicago? This complete guide compares formatting, citations, and when to use each style.',
+    slug: 'mla-vs-apa-vs-【entity-chicago¦canonical_name=Chicago】',
+    title: 'MLA vs APA vs 【entity-Chicago¦canonical_name=Chicago】: Which Citation Style Should You Use? (2026 Guide)',
+    excerpt: 'Confused between MLA, APA, and 【entity-Chicago¦canonical_name=Chicago】? This complete guide compares formatting, citations, and when to use each style.',
     date: 'November 13, 2026',
     readTime: '8 min read',
     category: 'Citations & Style',
