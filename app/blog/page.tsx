@@ -10,6 +10,15 @@ export const metadata: Metadata = {
 
 const posts = [
   {
+    slug: 'how-to-write-a-research-paper',
+    title: 'How to Write a Research Paper: Step-by-Step Guide for Students (2026)',
+    excerpt: 'Learn how to write a research paper step by step: choose a topic, find sources, write a thesis, outline, cite, and check your draft. Updated for 2026.',
+    date: 'December 11, 2026',
+    readTime: '10 min read',
+    category: 'Academic Writing',
+    image: '/how-to-write-a-research-paper.jpg',
+  },
+  {
     slug: 'how-to-paraphrase-without-plagiarizing',
     title: 'How to Paraphrase Without Plagiarizing (7 Rules Students Must Follow)',
     excerpt: 'Learn how to paraphrase without plagiarizing. Seven clear rules with good and bad examples, plus how to cite paraphrased text in APA and MLA.',
