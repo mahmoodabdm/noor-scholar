@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Clock, Calendar } from 'lucide-react';
+import { Clock, Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'Blog - Noor Scholar | Academic Writing Guides',
   description: 'Learn how to write, cite, and research better with our guides for students and researchers.',
 };
+
+const POSTS_PER_PAGE = 6;
 
 const posts = [
   {
@@ -64,7 +66,7 @@ const posts = [
     image: '/blog/plagiarism-hero.jpg',
   },
   {
-    slug: 'mla-vs-apa-vs-【entity-chicago¦canonical_name=Chicago】',
+    slug: 'mla-vs-apa-vs- 【entity-chicago¦canonical_name=Chicago】',
     title: 'MLA vs APA vs 【entity-Chicago¦canonical_name=Chicago】: Which Citation Style Should You Use? (2026 Guide)',
     excerpt: 'Confused between MLA, APA, and 【entity-Chicago¦canonical_name=Chicago】? This complete guide compares formatting, citations, and when to use each style.',
     date: 'November 13, 2026',
@@ -101,13 +103,18 @@ const posts = [
   },
 ];
 
-export default function BlogPage() {
+export default function BlogPage({ searchParams }: { searchParams?: { page?: string } }) {
+  const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE);
+  const currentPage = Math.max(1, Math.min(totalPages, Number(searchParams?.page) || 1));
+  const start = (currentPage - 1) * POSTS_PER_PAGE;
+  const pagePosts = posts.slice(start, start + POSTS_PER_PAGE);
+
   return (
     <div className="max-w-5xl mx-auto px-4 py-16">
       <h1 className="text-4xl font-black text-slate-900 mb-2">Blog</h1>
-      <p className="text-slate-500 mb-10">Guides for students and researchers to write, cite, and research better.</p>
+      <p className="text-slate-500 mb-10">Guides for students and researchers to write, cite, and research better. Page {currentPage} of {totalPages} — {posts.length} guides.</p>
       <div className="grid md:grid-cols-2 gap-8">
-        {posts.map((post) => (
+        {pagePosts.map((post) => (
           <Link key={post.slug} href={`/blog/${post.slug}`} className="border rounded-3xl overflow-hidden hover:shadow-lg transition bg-white">
             <div className="h-48 bg-slate-100 overflow-hidden">
               <Image src={post.image} alt={post.title} width={800} height={400} className="w-full h-full object-cover" />
@@ -124,6 +131,45 @@ export default function BlogPage() {
           </Link>
         ))}
       </div>
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <nav aria-label="Blog pagination" className="mt-12 flex items-center justify-center gap-2">
+          {currentPage > 1 ? (
+            <Link href={`/blog?page=${currentPage - 1}`} className="inline-flex items-center gap-1 px-4 py-2 rounded-full border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:border-blue-400 hover:text-blue-600">
+              <ChevronLeft className="w-4 h-4" /> Previous
+            </Link>
+          ) : (
+            <span className="inline-flex items-center gap-1 px-4 py-2 rounded-full border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-400 cursor-not-allowed">
+              <ChevronLeft className="w-4 h-4" /> Previous
+            </span>
+          )}
+
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+            <Link
+              key={page}
+              href={page === 1 ? `/blog` : `/blog?page=${page}`}
+              aria-current={page === currentPage ? "page" : undefined}
+              className={page === currentPage
+                ? "w-10 h-10 flex items-center justify-center rounded-full bg-blue-600 text-white text-sm font-bold"
+                : "w-10 h-10 flex items-center justify-center rounded-full border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:border-blue-400 hover:text-blue-600"
+              }
+            >
+              {page}
+            </Link>
+          ))}
+
+          {currentPage < totalPages ? (
+            <Link href={`/blog?page=${currentPage + 1}`} className="inline-flex items-center gap-1 px-4 py-2 rounded-full border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:border-blue-400 hover:text-blue-600">
+              Next <ChevronRight className="w-4 h-4" />
+            </Link>
+          ) : (
+            <span className="inline-flex items-center gap-1 px-4 py-2 rounded-full border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-400 cursor-not-allowed">
+              Next <ChevronRight className="w-4 h-4" />
+            </span>
+          )}
+        </nav>
+      )}
     </div>
   );
 }
