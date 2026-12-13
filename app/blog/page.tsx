@@ -18,7 +18,7 @@ const posts = [
     date: 'December 13, 2026',
     readTime: '10 min read',
     category: 'Academic Writing',
-    image: '/images/blog/how-to-find-peer-reviewed-articles-for-free.jpg',
+    image: '/how-to-find-peer-reviewed-articles-for-free.jpg',
   },
   {
     slug: 'how-to-write-a-research-proposal',
