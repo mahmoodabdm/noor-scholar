@@ -218,7 +218,7 @@ export default function Page() {
 
         <H3>1. Noor Scholar (start here)</H3>
         <P>Noor Scholar is a free academic search engine built on OpenAlex, an open catalog of more than 250 million scholarly works. You do not need an account.</P>
-        <P>Results show citation counts and DOIs. They also link to free open-access copies when OpenAlex lists them. You can save papers to your library and generate APA, MLA, and Chicago citations.</P>
+        <P>Results show citation counts and DOIs. They also link to free open-access copies when OpenAlex lists them. You can save papers to your library and generate APA, MLA, and 【entity-Chicago¦canonical_name=Chicago】 citations.</P>
         <P>One honest note: Noor Scholar does not label papers as peer-reviewed. Use the checklist in the next section to confirm each source.</P>
         <Example label="Example: a search to try">sleep and academic performance college students</Example>
         <P>Type a topic like the one above, open a result with an open-access link, and check the journal. Save the papers you like so you can come back to them.</P>
@@ -258,7 +258,7 @@ export default function Page() {
         <H3>Still not sure?</H3>
         <P>Ask a librarian. They can check a journal in a few minutes, and most schools offer chat help. It is much better than guessing.</P>
 
-        <CTAButton href="/search" emoji="✅" label="Check a Paper Now →" />
+        <CTAButton href="/search" emoji="🔍" label="Search Papers Free →" />
 
         <H2 id="cite-apa-mla">How to cite it in APA and MLA</H2>
         <P>Once you confirm an article is peer-reviewed, you need to cite it correctly. Gather the authors, year, title, journal name, volume, issue, pages, and DOI.</P>
