@@ -12,6 +12,15 @@ const POSTS_PER_PAGE = 6;
 
 const posts = [
   {
+    slug: 'how-to-find-peer-reviewed-articles-for-free',
+    title: 'How to Find Peer-Reviewed Articles for Free in 2026: Step-by-Step Guide',
+    excerpt: 'Learn how to find peer-reviewed articles for free in 2026. Use Noor Scholar to search 250M+ papers, check peer review, and cite in APA or MLA.',
+    date: 'December 13, 2026',
+    readTime: '10 min read',
+    category: 'Academic Writing',
+    image: '/images/blog/how-to-find-peer-reviewed-articles-for-free.jpg',
+  },
+  {
     slug: 'how-to-write-a-research-proposal',
     title: 'How to Write a Research Proposal: Examples & 2026 Template',
     excerpt: 'Learn how to write a research proposal step by step. Includes a 2026 template, title page rules, examples, and free tools to find and cite sources.',
