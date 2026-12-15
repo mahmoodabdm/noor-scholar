@@ -10,6 +10,17 @@ function getFreePdf(w: any): string | null {
   return w.best_oa_location?.pdf_url || null;
 }
 
+function getAbstract(w: any): string {
+  const inv = w.abstract_inverted_index;
+  if (!inv) return '';
+  const words: string[] = [];
+  for (const [word, positions] of Object.entries(inv as Record<string, number[]>)) {
+    for (const p of positions) words[p] = word;
+  }
+  const text = words.filter(Boolean).join(' ');
+  return text.length > 420 ? text.slice(0, 420).replace(/\s+\S*$/, '') + '…' : text;
+}
+
 export default async function SearchPage({
   searchParams,
 }: {
@@ -72,8 +83,11 @@ export default async function SearchPage({
                 <div key={w.id} className="flex gap-3 bg-white rounded-xl border border-amber-100 p-3">
                   <span className="shrink-0 w-7 h-7 rounded-full bg-amber-400 text-slate-900 text-sm font-black flex items-center justify-center">{i + 1}</span>
                   <div>
-                    <a href={pdf || undefined} target="_blank" rel="noopener noreferrer" className="text-sm font-bold text-blue-700 hover:underline leading-snug block">{title}</a>
+                    <Link href={`/read?pdf=${encodeURIComponent(pdf || '')}&title=${encodeURIComponent(title)}`} className="text-sm font-bold text-blue-700 hover:underline leading-snug block">{title}</Link>
                     <span className="text-xs text-slate-500">{w.publication_year} • {w.cited_by_count?.toLocaleString() ?? 0} citations • Free PDF</span>
+                    {getAbstract(w) && (
+                      <p className="mt-2 text-xs text-slate-600 leading-relaxed">{getAbstract(w)}</p>
+                    )}
                   </div>
                 </div>
               );
@@ -100,6 +114,10 @@ export default async function SearchPage({
                 {extra}
               </p>
 
+              {getAbstract(w) && (
+                <p className="mt-3 text-sm text-slate-600 leading-relaxed">{getAbstract(w)}</p>
+              )}
+
               <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
                 <span className="px-3 py-1 bg-slate-100 rounded-md font-semibold">
                   {w.publication_year ?? 'Year n/a'}
@@ -113,8 +131,11 @@ export default async function SearchPage({
                   ✓ Free PDF
                 </span>
                 <div className="ml-auto flex items-center gap-2">
+                  <Link href={`/read?pdf=${encodeURIComponent(pdf || '')}&title=${encodeURIComponent(title)}`} className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-bold">
+                    Read Free PDF
+                  </Link>
                   <a href={pdf || undefined} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md font-bold">
-                    Open Free PDF →
+                    Download
                   </a>
                   <SaveButton
                     paper={{
