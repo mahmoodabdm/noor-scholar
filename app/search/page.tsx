@@ -6,6 +6,10 @@ import { searchWorks, stripTags, shortId, getAuthorNames } from '@/lib/openalex'
 
 export const metadata: Metadata = { robots: { index: false, follow: true } };
 
+function getFreePdf(w: any): string | null {
+  return w.best_oa_location?.pdf_url || null;
+}
+
 export default async function SearchPage({
   searchParams,
 }: {
@@ -19,7 +23,7 @@ export default async function SearchPage({
     return (
       <main className="max-w-6xl mx-auto px-4 py-8">
         <SearchBox />
-        <p className="mt-6 text-sm text-slate-500">Enter a search term to find papers.</p>
+        <p className="mt-6 text-sm text-slate-500">Search only free PDF papers. Enter a topic to find papers with a free full text.</p>
       </main>
     );
   }
@@ -35,10 +39,10 @@ export default async function SearchPage({
     failed = true;
   }
 
-  const works: any[] = data?.results ?? [];
+  const allWorks: any[] = data?.results ?? [];
+  const works: any[] = allWorks.filter((w) => getFreePdf(w));
   const total: number = data?.meta?.count ?? 0;
 
-  // Top 3 most cited in this result set - Step 3: Smart results, not just list
   const top3 = [...works].sort((a, b) => (b.cited_by_count || 0) - (a.cited_by_count || 0)).slice(0, 3);
 
   return (
@@ -48,35 +52,34 @@ export default async function SearchPage({
       <h1 className="mt-6 text-sm text-slate-500">
         {failed
           ? `Search is unavailable right now. Error: ${errorMsg} - Please try again.`
-          : `${total.toLocaleString()} results for “${q}”`}
+          : `${total.toLocaleString()} free papers found for “${q}” — only results with a free PDF are shown.`}
       </h1>
 
       {!failed && works.length === 0 && (
         <p className="mt-10 text-center text-slate-500">
-          No matching papers found. Try broader keywords or check your spelling.
+          No free PDF found for this topic. Try broader keywords, for example: sleep, education, psychology.
         </p>
       )}
 
-      {/* Top 3 Most Cited - helps student pick best papers instantly */}
       {!failed && page === 1 && top3.length > 0 && (
         <section className="mt-6 p-5 rounded-2xl bg-amber-50 border border-amber-200">
-          <h2 className="text-sm font-black text-amber-900 uppercase tracking-wider mb-3">⭐ Top 3 Most Cited for “{q}” — Start Here</h2>
+          <h2 className="text-sm font-black text-amber-900 uppercase tracking-wider mb-3">⭐ Top 3 Most Cited Free PDFs for “{q}” — Start Here</h2>
           <div className="space-y-3">
             {top3.map((w, i) => {
               const title = stripTags(w.title ?? w.display_name ?? 'Untitled');
-              const link = w.open_access?.oa_url || w.doi || w.primary_location?.landing_page_url;
+              const pdf = getFreePdf(w);
               return (
                 <div key={w.id} className="flex gap-3 bg-white rounded-xl border border-amber-100 p-3">
                   <span className="shrink-0 w-7 h-7 rounded-full bg-amber-400 text-slate-900 text-sm font-black flex items-center justify-center">{i + 1}</span>
                   <div>
-                    {link ? <a href={link} target="_blank" rel="noopener noreferrer" className="text-sm font-bold text-blue-700 hover:underline leading-snug block">{title}</a> : <span className="text-sm font-bold text-slate-900 leading-snug block">{title}</span>}
-                    <span className="text-xs text-slate-500">{w.publication_year} • {w.cited_by_count?.toLocaleString() ?? 0} citations {w.open_access?.is_oa ? '• Free to read' : ''}</span>
+                    <a href={pdf || undefined} target="_blank" rel="noopener noreferrer" className="text-sm font-bold text-blue-700 hover:underline leading-snug block">{title}</a>
+                    <span className="text-xs text-slate-500">{w.publication_year} • {w.cited_by_count?.toLocaleString() ?? 0} citations • Free PDF</span>
                   </div>
                 </div>
               );
             })}
           </div>
-          <p className="mt-3 text-xs text-amber-800">These are the most influential papers on this topic. Read these first.</p>
+          <p className="mt-3 text-xs text-amber-800">These are the most influential free papers on this topic. Read these first.</p>
         </section>
       )}
 
@@ -86,21 +89,11 @@ export default async function SearchPage({
           const names = getAuthorNames(w);
           const shown = names.slice(0, 3).join(', ');
           const extra = names.length > 3 ? ` +${names.length - 3} more` : '';
-          const link =
-            w.open_access?.oa_url || w.doi || w.primary_location?.landing_page_url;
-          const isOA = w.open_access?.is_oa;
+          const pdf = getFreePdf(w);
 
           return (
             <article key={w.id} className="p-6 rounded-2xl border border-slate-200 bg-white">
-              <h2 className="text-lg font-bold text-blue-700 leading-snug">
-                {link ? (
-                  <a href={link} target="_blank" rel="noopener noreferrer" className="hover:underline">
-                    {title}
-                  </a>
-                ) : (
-                  title
-                )}
-              </h2>
+              <h2 className="text-lg font-bold text-slate-900 leading-snug">{title}</h2>
 
               <p className="mt-3 text-sm text-slate-700">
                 {shown || 'Unknown author'}
@@ -116,17 +109,13 @@ export default async function SearchPage({
                     Citations: {w.cited_by_count}
                   </span>
                 )}
-                {isOA && (
-                  <span className="px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-md font-bold">
-                    ✓ Free to Read
-                  </span>
-                )}
-                {w.doi && (
-                  <span className="px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-md font-mono">
-                    DOI: {w.doi.replace('https://doi.org/', '')}
-                  </span>
-                )}
+                <span className="px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-md font-bold">
+                  ✓ Free PDF
+                </span>
                 <div className="ml-auto flex items-center gap-2">
+                  <a href={pdf || undefined} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md font-bold">
+                    Open Free PDF →
+                  </a>
                   <SaveButton
                     paper={{
                       id: shortId(w.id),
@@ -134,7 +123,7 @@ export default async function SearchPage({
                       authors: shown || 'Unknown author',
                       year: w.publication_year ?? 'Year n/a',
                       doi: w.doi,
-                      url: link,
+                      url: pdf || '',
                     }}
                   />
                   <Link
@@ -162,7 +151,7 @@ export default async function SearchPage({
             ← Previous
           </Link>
         )}
-        {works.length === 10 && (
+        {works.length > 0 && (
           <Link href={`/search?q=${encodeURIComponent(q)}&page=${page + 1}`} className="text-blue-600 hover:underline">
             Next →
           </Link>
