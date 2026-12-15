@@ -1,9 +1,9 @@
-// lib/openalex.ts - مثل MapleScholar - فلتر واحد بسيط + API Key
+// lib/openalex.ts - Free PDF only + API Key
 const OPENALEX = "https://api.openalex.org";
 const MAILTO = process.env.OPENALEX_EMAIL || "abdmazn55@gmail.com";
 const API_KEY = process.env.OPENALEX_API_KEY || "";
-const SELECT = "id,display_name,publication_year,authorships,doi,cited_by_count,primary_location,open_access,abstract_inverted_index";
-export type Paper = { id: string; title: string; year: number | null; authors: string[]; venue: string | null; citations: number; fwci: number | null; abstract: string; doi: string | null; url: string; oaUrl: string | null; isOA: boolean; field: string | null; subfield: string | null; tags: string[]; };
+const SELECT = "id,display_name,publication_year,authorships,doi,cited_by_count,primary_location,open_access,best_oa_location,abstract_inverted_index";
+export type Paper = { id: string; title: string; year: number | null; authors: string[]; venue: string | null; citations: number; fwci: number | null; abstract: string; doi: string | null; url: string; oaUrl: string | null; pdfUrl: string | null; isOA: boolean; field: string | null; subfield: string | null; tags: string[]; };
 export type Category = { slug: string; label: string; fieldId: number | null; q: string };
 export const CATEGORIES: Category[] = [
   { slug: "computer-science", label: "Computer Science", fieldId: 17, q: "computer science" },
@@ -45,7 +45,8 @@ export function normalizeWork(w: any): Paper {
   const doi: string | null = w.doi || null;
   const landing: string | null = w.primary_location?.landing_page_url || null;
   const oaUrl: string | null = w.open_access?.oa_url || null;
-  return { id: shortId, title: stripTags(w.display_name || "Untitled"), year: w.publication_year ?? null, authors, venue: w.primary_location?.source?.display_name || null, citations: w.cited_by_count ?? 0, fwci: null, abstract: abstractFromIndex(w.abstract_inverted_index), doi, url: doi || landing || oaUrl || `https://openalex.org/${shortId}`, oaUrl, isOA: Boolean(w.open_access?.is_oa), field: topic?.field?.display_name || null, subfield: topic?.subfield?.display_name || null, tags: [] };
+  const pdfUrl: string | null = w.best_oa_location?.pdf_url || null;
+  return { id: shortId, title: stripTags(w.display_name || "Untitled"), year: w.publication_year ?? null, authors, venue: w.primary_location?.source?.display_name || null, citations: w.cited_by_count ?? 0, fwci: null, abstract: abstractFromIndex(w.abstract_inverted_index), doi, url: pdfUrl || oaUrl || doi || landing || `https://openalex.org/${shortId}`, oaUrl, pdfUrl, isOA: Boolean(w.open_access?.is_oa), field: topic?.field?.display_name || null, subfield: topic?.subfield?.display_name || null, tags: [] };
 }
 async function oaFetch(path: string, params: Record<string, string>) {
   const allParams: Record<string, string> = { ...params, mailto: MAILTO };
@@ -54,7 +55,6 @@ async function oaFetch(path: string, params: Record<string, string>) {
   const res = await fetch(`${OPENALEX}${path}?${qs.toString()}`, { headers: { Accept: "application/json" }, next: { revalidate: 3600 } });
   return res;
 }
-// مثل المنافس - بدون فلاتر معقدة، بس بحث بالكلمة + ترتيب
 export async function getTrending(cat: Category, limit = 12): Promise<Paper[]> {
   try {
     const params: Record<string, string> = { sort: "cited_by_count:desc", "per-page": String(limit), select: SELECT, filter: "type:article" };
@@ -113,7 +113,7 @@ export { stripTags };
 export function shortId(id: string) { return id.replace("https://openalex.org/", ""); }
 export function getAuthorNames(work: any): string[] { return (work.authorships ?? []).map((a: any) => a?.author?.display_name || a?.raw_author_name).filter(Boolean); }
 export async function searchWorks(q: string, page = 1) {
-  const params: Record<string, string> = { search: q, "per-page": "10", page: String(Math.min(Math.max(page, 1), 1000)), select: "id,display_name,publication_year,authorships,doi,cited_by_count,primary_location,open_access,abstract_inverted_index", mailto: MAILTO };
+  const params: Record<string, string> = { search: q, "per-page": "25", page: String(Math.min(Math.max(page, 1), 1000)), select: "id,display_name,publication_year,authorships,doi,cited_by_count,primary_location,open_access,best_oa_location,abstract_inverted_index", filter: "type:article,open_access.is_oa:true", mailto: MAILTO };
   if (API_KEY) params.api_key = API_KEY;
   const qs = new URLSearchParams(params);
   const res = await fetch(`${OPENALEX}/works?${qs.toString()}`, { headers: { Accept: "application/json" }, next: { revalidate: 3600 } });
