@@ -24,22 +24,31 @@ export default async function ReadPage({
   const viewer = `https://docs.google.com/viewer?url=${encodeURIComponent(pdf)}&embedded=true`;
 
   return (
-    <main className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-6">
-      <Link href="/search" className="text-sm font-semibold text-blue-600 hover:underline">← Back to search</Link>
-      <h1 className="mt-3 text-xl sm:text-2xl font-black text-slate-900 leading-snug">{title}</h1>
-      <p className="mt-2 text-sm text-slate-500">Read the free PDF below. If it does not load, use the download button.</p>
-
-      <div className="mt-4 flex flex-wrap gap-3">
+    <main className="w-full max-w- mx-auto px-2 sm:px-4 py-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <Link href="/search" className="text-sm font-semibold text-blue-600 hover:underline">← Back to search</Link>
         <a href={pdf} target="_blank" rel="noopener noreferrer" className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-sm">
           Download Free PDF →
+        </a>
+        <a href={viewer} target="_blank" rel="noopener noreferrer" className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-sm">
+          Open Full Screen
         </a>
         <Link href="/tools/citation-generator" className="px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl font-bold text-sm">
           Cite this paper
         </Link>
       </div>
 
-      <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
-        <iframe src={viewer} title={title} className="w-full h-" loading="lazy" />
+      <h1 className="mt-3 text-lg sm:text-2xl font-black text-slate-900 leading-snug">{title}</h1>
+      <p className="mt-1 text-sm text-slate-500">Read the free PDF below. Use the zoom buttons inside the reader if the text is small.</p>
+
+      <div className="mt-4 overflow-hidden rounded-2xl border border-slate-300 bg-slate-100">
+        <iframe
+          src={viewer}
+          title={title}
+          className="block w-full border-0"
+          style={{ height: 'calc(100vh - 180px)', minHeight: '700px' }}
+          loading="lazy"
+        />
       </div>
     </main>
   );
