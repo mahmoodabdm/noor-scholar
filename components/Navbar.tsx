@@ -11,7 +11,8 @@ import {
   Menu,
   X,
   Bookmark,
-  Flame,
+  PenLine,
+  ShieldCheck,
 } from 'lucide-react';
 import { getLibrary } from '@/lib/library';
 
@@ -58,6 +59,18 @@ export default function Navbar() {
       href: '/tools/summarizer',
       icon: <Sparkles className="w-4 h-4 text-indigo-600" />,
     },
+    {
+      name: 'Paraphraser',
+      desc: 'Rewrite sentences in your own words',
+      href: '/tools/paraphraser',
+      icon: <PenLine className="w-4 h-4 text-emerald-600" />,
+    },
+    {
+      name: 'Plagiarism Checker',
+      desc: 'Self-check for repeated sentences',
+      href: '/tools/plagiarism-checker',
+      icon: <ShieldCheck className="w-4 h-4 text-rose-600" />,
+    },
   ];
 
   return (
@@ -81,9 +94,6 @@ export default function Navbar() {
           <nav className="hidden lg:flex items-center gap-7">
             <Link href="/" className={`text-sm font-medium transition-colors ${pathname === '/' ? 'text-blue-600 font-semibold' : 'text-slate-600 hover:text-blue-600'}`}>
               Search
-            </Link>
-            <Link href="/features" className={`text-sm font-medium transition-colors ${pathname === '/features' ? 'text-blue-600 font-semibold' : 'text-slate-600 hover:text-blue-600'}`}>
-              Features
             </Link>
 
             <div className="relative" ref={dropdownRef}>
@@ -114,11 +124,6 @@ export default function Navbar() {
                 </div>
               )}
             </div>
-
-            <Link href="/trending" className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-bold transition-colors ${pathname === '/trending' ? 'bg-orange-600 text-white shadow-sm' : 'bg-orange-100 text-orange-700 hover:bg-orange-200'}`}>
-              <Flame className="w-4 h-4 fill-current" />
-              Hot Papers
-            </Link>
 
             <Link href="/my-library" className={`flex items-center gap-1.5 text-sm font-medium transition-colors ${pathname === '/my-library' ? 'text-blue-600 font-semibold' : 'text-slate-600 hover:text-blue-600'}`}>
               <Bookmark className="w-4 h-4" />
@@ -165,8 +170,6 @@ export default function Navbar() {
         <div className="lg:hidden border-t border-slate-200 bg-white px-4 pt-3 pb-8 space-y-3">
           <nav className="flex flex-col space-y-1">
             <Link href="/" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 rounded-lg">Academic Search</Link>
-            <Link href="/features" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 rounded-lg">Features</Link>
-            <Link href="/trending" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 px-3 py-2 text-sm font-bold text-orange-700 bg-orange-50 hover:bg-orange-100 rounded-lg"><Flame className="w-4 h-4 fill-current" /> Hot Papers</Link>
             <Link href="/my-library" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 rounded-lg">My Library {libraryCount > 0 && `(${libraryCount})`}</Link>
             <div className="pt-2 pb-1 px-3 text-xs font-bold text-slate-400 uppercase tracking-wider">Free Research Tools</div>
             {tools.map((t) => (
