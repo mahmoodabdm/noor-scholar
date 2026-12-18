@@ -112,11 +112,43 @@ export function stripTagsExport(s: string): string { return s.replace(/<[^>]+>/g
 export { stripTags };
 export function shortId(id: string) { return id.replace("https://openalex.org/", ""); }
 export function getAuthorNames(work: any): string[] { return (work.authorships ?? []).map((a: any) => a?.author?.display_name || a?.raw_author_name).filter(Boolean); }
+function normalizeTitle(s: string): string {
+  return s.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+}
 export async function searchWorks(q: string, page = 1) {
-  const params: Record<string, string> = { search: q, "per-page": "25", page: String(Math.min(Math.max(page, 1), 1000)), select: "id,display_name,publication_year,authorships,doi,cited_by_count,primary_location,open_access,best_oa_location,abstract_inverted_index", filter: "type:article,open_access.is_oa:true", mailto: MAILTO };
-  if (API_KEY) params.api_key = API_KEY;
-  const qs = new URLSearchParams(params);
-  const res = await fetch(`${OPENALEX}/works?${qs.toString()}`, { headers: { Accept: "application/json" }, next: { revalidate: 3600 } });
-  if (!res.ok) throw new Error(`OpenAlex responded ${res.status}`);
-  return res.json();
+  const safePage = Math.min(Math.max(page, 1), 1000);
+  const baseFilter = "type:article,open_access.is_oa:true";
+  const select = "id,display_name,publication_year,authorships,doi,cited_by_count,primary_location,open_access,best_oa_location,abstract_inverted_index";
+  async function fetchWorks(params: Record<string, string>) {
+    const all: Record<string, string> = { ...params, mailto: MAILTO };
+    if (API_KEY) all.api_key = API_KEY;
+    const qs = new URLSearchParams(all);
+    const res = await fetch(`${OPENALEX}/works?${qs.toString()}`, { headers: { Accept: "application/json" }, next: { revalidate: 3600 } });
+    if (!res.ok) throw new Error(`OpenAlex responded ${res.status}`);
+    return res.json();
+  }
+  const main = await fetchWorks({ search: q, "per-page": "25", page: String(safePage), select, filter: baseFilter });
+  const words = q.trim().split(/\s+/).filter(Boolean);
+  if (safePage !== 1 || words.length < 3) return main;
+  try {
+    const titleQuery = q.replace(/[,:\|]/g, " ").replace(/\s+/g, " ").trim();
+    const byTitle = await fetchWorks({ "per-page": "5", select, filter: `${baseFilter},title.search:${titleQuery}` });
+    const seen = new Set<string>();
+    const merged: any[] = [];
+    for (const w of [...(byTitle.results || []), ...(main.results || [])]) {
+      const id = String(w.id || "");
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      merged.push(w);
+    }
+    const target = normalizeTitle(q);
+    const i = merged.findIndex((w) => normalizeTitle(stripTags(w.display_name || "")) === target);
+    if (i > 0) {
+      const [exact] = merged.splice(i, 1);
+      merged.unshift(exact);
+    }
+    return { ...main, results: merged.slice(0, 25) };
+  } catch {
+    return main;
+  }
 }
