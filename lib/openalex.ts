@@ -127,6 +127,24 @@ export async function searchWorks(q: string, page = 1) {
     if (!res.ok) throw new Error(`OpenAlex responded ${res.status}`);
     return res.json();
   }
+  const doiMatch = q.trim().match(/(10\.\d{4,9}\/[^\s"<>]+)/i);
+  if (doiMatch && safePage === 1) {
+    try {
+      const doi = doiMatch[1].replace(/[.,;)\]]+$/, "").replace(/[?#]/g, (c) => encodeURIComponent(c));
+      const oneRes = await oaFetch(`/works/https://doi.org/${doi.toLowerCase()}`, { select });
+      if (oneRes.ok) {
+        const exact = await oneRes.json();
+        if (!exact?.open_access?.is_oa) {
+          return { meta: { count: 0 }, results: [] };
+        }
+        const related = await fetchWorks({ search: exact.display_name || q, "per-page": "25", page: "1", select, filter: baseFilter });
+        const rest = (related.results || []).filter((w: any) => String(w.id) !== String(exact.id));
+        return { ...related, results: [exact, ...rest].slice(0, 25) };
+      }
+    } catch {
+      // fall through to normal search
+    }
+  }
   const main = await fetchWorks({ search: q, "per-page": "25", page: String(safePage), select, filter: baseFilter });
   const words = q.trim().split(/\s+/).filter(Boolean);
   if (safePage !== 1 || words.length < 3) return main;
