@@ -131,23 +131,22 @@ export async function searchWorks(q: string, page = 1) {
   const words = q.trim().split(/\s+/).filter(Boolean);
   if (safePage !== 1 || words.length < 3) return main;
   try {
-    const titleQuery = q.replace(/[,:\|]/g, " ").replace(/\s+/g, " ").trim();
-    const byTitle = await fetchWorks({ "per-page": "5", select, filter: `${baseFilter},title.search:${titleQuery}` });
-    const seen = new Set<string>();
-    const merged: any[] = [];
-    for (const w of [...(byTitle.results || []), ...(main.results || [])]) {
-      const id = String(w.id || "");
-      if (!id || seen.has(id)) continue;
-      seen.add(id);
-      merged.push(w);
-    }
+    const acParams: Record<string, string> = { q, mailto: MAILTO };
+    if (API_KEY) acParams.api_key = API_KEY;
+    const acRes = await fetch(`${OPENALEX}/autocomplete/works?${new URLSearchParams(acParams).toString()}`, { headers: { Accept: "application/json" }, next: { revalidate: 3600 } });
+    if (!acRes.ok) return main;
+    const ac = await acRes.json();
     const target = normalizeTitle(q);
-    const i = merged.findIndex((w) => normalizeTitle(stripTags(w.display_name || "")) === target);
-    if (i > 0) {
-      const [exact] = merged.splice(i, 1);
-      merged.unshift(exact);
-    }
-    return { ...main, results: merged.slice(0, 25) };
+    const hit = (ac.results || []).find((r: any) => normalizeTitle(r.display_name || "") === target);
+    if (!hit) return main;
+    const short = String(hit.id || "").split("/").pop();
+    if (!short) return main;
+    const oneRes = await oaFetch(`/works/${short}`, { select });
+    if (!oneRes.ok) return main;
+    const exact = await oneRes.json();
+    if (!exact?.open_access?.is_oa) return main;
+    const rest = (main.results || []).filter((w: any) => String(w.id) !== String(exact.id));
+    return { ...main, results: [exact, ...rest].slice(0, 25) };
   } catch {
     return main;
   }
