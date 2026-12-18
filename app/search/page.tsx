@@ -7,7 +7,14 @@ import { searchWorks, stripTags, shortId, getAuthorNames } from '@/lib/openalex'
 export const metadata: Metadata = { robots: { index: false, follow: true } };
 
 function getFreePdf(w: any): string | null {
-  return w.best_oa_location?.pdf_url || null;
+  if (w.best_oa_location?.pdf_url) return w.best_oa_location.pdf_url;
+  if (w.primary_location?.pdf_url) return w.primary_location.pdf_url;
+  const locs: any[] = Array.isArray(w.locations) ? w.locations : [];
+  const withPdf = locs.find((l) => l?.pdf_url);
+  if (withPdf) return withPdf.pdf_url;
+  const oa: string | null = w.open_access?.oa_url || null;
+  if (oa && /\.pdf($|\?)/i.test(oa)) return oa;
+  return null;
 }
 
 function getAbstract(w: any): string {
