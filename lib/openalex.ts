@@ -118,7 +118,7 @@ function normalizeTitle(s: string): string {
 export async function searchWorks(q: string, page = 1) {
   const safePage = Math.min(Math.max(page, 1), 1000);
   const baseFilter = "type:article,open_access.is_oa:true";
-  const select = "id,display_name,publication_year,authorships,doi,cited_by_count,primary_location,open_access,best_oa_location,abstract_inverted_index";
+  const select = "id,display_name,publication_year,authorships,doi,cited_by_count,primary_location,open_access,best_oa_location,locations,abstract_inverted_index";
   async function fetchWorks(params: Record<string, string>) {
     const all: Record<string, string> = { ...params, mailto: MAILTO };
     if (API_KEY) all.api_key = API_KEY;
